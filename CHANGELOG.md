@@ -3,6 +3,42 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.3.0](https://https://git.h.oluflorenzen.de/finkregh/userscripts/compare/f68c1d86da6687704f6839176b12865040564af6..v0.3.0) - 2026-11-28
+### Package updates
+- [helpers-v0.2.0](helpers) bumped to [helpers-v0.2.0](https://https://git.h.oluflorenzen.de/finkregh/userscripts/compare/helpers-v0.1.2..helpers-v0.2.0)
+### Global changes
+#### Miscellaneous Chores
+- (**deps**) update all dependencies - ([891d68c](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/891d68ccab656664166195bc1011b90bef44df82)) - Renovate Bot
+- (**deps**) update https://git.h.oluflorenzen.de/finkregh/actions action to v3.6.0 - ([2bb9581](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/2bb9581a92b92fb38e008c44e46f7135ba076a60)) - Renovate Bot
+- (**deps**) update all dependencies - ([b5410ee](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/b5410eedcd2c7079ad92f1d7ba14d9ddb2dcf54c)) - Renovate Bot
+- (**deps**) update dependency prettier to v3.10.0 - ([3e49646](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/3e496460a0ab47d238e5b30c0013746930b65b8a)) - Renovate Bot
+- (**deps**) update dependency chroma-js to v3.3.0 - ([795565b](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/795565bd5c5c69ba3a8d289b1fecbc7a94552ace)) - Renovate Bot
+- (**deps**) update dependency prettier-plugin-toml to v4 - ([c9351f3](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/c9351f3d671796a08fdd495fa7d489f55fdbe174)) - Renovate Bot
+- (**deps**) update all dependencies - ([a0a53f8](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/a0a53f8fe4d9dfd108ee570d98cd3ef93d8442a8)) - Renovate Bot
+- (**deps**) update all dependencies - ([5a02f8a](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/5a02f8a22d9fe86156c5e258843dcd5a84fd6b48)) - Renovate Bot
+- (**deps**) update all dependencies - ([6e7c1ec](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/6e7c1ece8ed1e83944cdc2a91a30164d797d2271)) - Renovate Bot
+- (**deps**) update all dependencies - ([728d967](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/728d9679278a0a2afb3b304ca6b85eac6c64b1f3)) - Renovate Bot
+- (**deps**) update all dependencies - ([571248a](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/571248a430c29673dce5d3f0a4eab40fa8102fcd)) - Renovate Bot
+- (**deps**) update all dependencies - ([d09fe43](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/d09fe437dfaadbb29818b915488e5cee82f14baf)) - Renovate Bot
+- (**deps**) update https://code.forgejo.org/actions/cache digest to 0057852 - ([5211cce](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/5211ccec32e4bef1476c894bfde94904ee547ac2)) - Renovate Bot
+- (**deps**) update https://code.forgejo.org/actions/cache digest to 5a3ec84 - ([78fac65](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/78fac65aa008eb3a4635a974ffbe1d602478665e)) - Renovate Bot
+- (**deps**) update https://code.forgejo.org/actions/cache digest to 27d5ce7 - ([4e833d8](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/4e833d89d611474555e36eb2c3396aefce7e5c2d)) - Renovate Bot
+- (**deps**) update all dependencies - ([8db250e](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/8db250eb6e4eaf54d2f27cd0bec5d97c96fee172)) - Renovate Bot
+- (**deps**) update dependency vitest to v5 - ([eacd475](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/eacd4757c343626b62ca6198006eeaee57be7c5c)) - Renovate Bot
+- (**deps**) update all dependencies - ([f4a64da](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/f4a64da520eb2e865620ba39095c0d11db384914)) - Renovate Bot
+- (**deps**) update all dependencies - ([f51e338](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/f51e338942a167aa518430f04041977a117f1577)) - Renovate Bot
+- (**deps**) update all dependencies - ([d29d6cd](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/d29d6cd1048e1fd4457a49a2b8962d1a66b81247)) - Renovate Bot
+- (**deps**) update all dependencies - ([175d4cc](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/175d4cc5c6db72b9b1de16caf8a8ab27f4f158f2)) - Renovate Bot
+- (**deps**) update all dependencies - ([aab4a23](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/aab4a23ddf4f13049f35023baa95d83b2be9c89b)) - Renovate Bot
+- (**deps**) update https://code.forgejo.org/actions/checkout digest to fbc6f39 - ([44e5f6e](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/44e5f6e4e0d69cd989c44ea493f51b50e83037d3)) - Renovate Bot
+- (**deps**) update https://code.forgejo.org/actions/checkout digest to de0fac2 - ([e128469](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/e12846972951c4514b15ab0870606954214a7efa)) - Renovate Bot
+- (**deps**) update all dependencies - ([5b9cd09](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/5b9cd094da6fab04897ef657a2fd37dee54e4377)) - Renovate Bot
+- (**deps**) update dependency globals to v17 - ([04e0b53](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/04e0b538da4798c4a653402e0f4b6389c0031de4)) - Renovate Bot
+- (**deps**) update all dependencies - ([f68c1d8](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/f68c1d86da6687704f6839176b12865040564af6)) - Renovate Bot
+- changes from ci - ([f591797](https://https://git.h.oluflorenzen.de/finkregh/userscripts/commit/f5917979df38fb44056f39ddf43119c9ea9517fb)) - Renovate Bot
+
+- - -
+
 ## [v0.2.1](https://https://git.h.oluflorenzen.de/finkregh/userscripts/compare/3626e7afaee735a94f5b0abc5852ab35ce8f0271..v0.2.1) - 2026-07-30
 ### Package updates
 - [dependency-graph-v0.1.2](dependency-graph) bumped to [dependency-graph-v0.1.2](https://https://git.h.oluflorenzen.de/finkregh/userscripts/compare/dependency-graph-v0.1.1..dependency-graph-v0.1.2)

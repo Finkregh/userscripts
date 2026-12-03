@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## helpers-v0.2.0 - 2026-12-03
+#### Features
+- (**helpers**) add fetch-bounded byte-capped fetch helper - (ff4ccd5) - Oluf Lorenzen
+
+- - -
+
 ## helpers-v0.1.2 - 2026-07-29
 #### Miscellaneous Chores
 - changes from ci - (ef05ac8) - renovate-forgejo
