@@ -72,9 +72,44 @@ All other options are passed through to `fetch()`.
 
 Returns a `Promise<Response>` on success, throws the last error after retries are exhausted.
 
+### fetch-bounded
+
+Byte-capped fetch. Refuses to buffer a response larger than a limit, so one oversized page cannot exhaust browser memory.
+
+[Install as userscript](https://github.com/Finkregh/userscripts/raw/main/helpers/fetch-bounded.user.js)
+
+```js
+// @require https://github.com/Finkregh/userscripts/raw/main/helpers/fetch-bounded.user.js
+```
+
+```js
+const result = await fetchBounded('/cgi-bin/objects.fpl?sub=maintain&obj_item_id=1', {
+  maxBytes: 1024 * 1024,
+});
+
+if (result.ok) {
+  const html = await result.response.text(); // result.bytes <= maxBytes
+} else if (result.reason === 'too-large') {
+  console.warn(`${result.bytes} bytes exceeds ${result.limit}`);
+}
+```
+
+#### `fetchBounded(url, opts?)`
+
+| Option        | Type       | Default         | Description                                    |
+| ------------- | ---------- | --------------- | ---------------------------------------------- |
+| `maxBytes`    | `number`   | `1048576`       | Hard cap for the response body                 |
+| `credentials` | `string`   | `'same-origin'` | Fetch credentials mode                         |
+| `fetchImpl`   | `function` | global `fetch`  | Replacement fetch (testing, custom transports) |
+| `signal`      | `AbortSignal` | -            | Cancellation signal                            |
+
+`Content-Length` is checked before reading, and streamed bodies are cancelled as soon as the running byte count crosses the limit.
+
+Returns `{ ok: true, response, bytes }`, or `{ ok: false, reason: 'too-large' | 'http' | 'network', ... }`. It never throws for an oversized response.
+
 ## Dependencies
 
-None. Both modules are standalone with no external dependencies.
+None. All modules are standalone with no external dependencies.
 
 ## License
 

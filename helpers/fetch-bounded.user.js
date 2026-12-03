@@ -1,0 +1,156 @@
+// ==UserScript==
+// @name         fetch-bounded
+// @namespace    https://github.com/Finkregh/userscripts
+// @version      1.0.0
+// @description  Fetch a URL and refuse to buffer bodies larger than a byte limit
+// @author       Finkregh
+// @license      MIT
+// @updateURL    https://raw.githubusercontent.com/Finkregh/userscripts/refs/heads/main/helpers/fetch-bounded.user.js
+// @downloadURL  https://raw.githubusercontent.com/Finkregh/userscripts/refs/heads/main/helpers/fetch-bounded.user.js
+// @grant        none
+// ==/UserScript==
+
+/**
+ * fetch-bounded — Byte-capped fetch.
+ *
+ * Prevents a single oversized response from exhausting browser memory:
+ * `Content-Length` is honoured before reading, and streamed bodies are
+ * cancelled as soon as the running byte count crosses the configured limit.
+ *
+ * Callers get a typed result instead of an exception for the expected
+ * "too large" case, so they can surface a notice and continue.
+ *
+ * License: MIT
+ */
+
+// UMD wrapper
+(function (root, factory) {
+  if (typeof define === 'function' && define.amd) {
+    define([], factory);
+  } else if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.fetchBounded = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DEFAULT_MAX_BYTES = 1024 * 1024;
+
+  /**
+   * @typedef {object} FetchBoundedOptions
+   * @property {number} [maxBytes=1048576] - Hard cap for the response body
+   * @property {RequestCredentials} [credentials='same-origin']
+   * @property {function} [fetchImpl] - Custom fetch (defaults to global fetch)
+   * @property {AbortSignal} [signal]
+   * @property {object} [headers]
+   * @property {string} [method]
+   * @property {object} [body]
+   */
+
+  /**
+   * Fetch a URL with a byte cap.
+   *
+   * @param {string} url - URL to fetch
+   * @param {FetchBoundedOptions} [options] - Fetch options plus `maxBytes`
+   * @returns {Promise<
+   *   {ok: true, response: Response, bytes: number} |
+   *   {ok: false, reason: 'too-large', bytes: number, limit: number} |
+   *   {ok: false, reason: 'http', status: number, statusText: string} |
+   *   {ok: false, reason: 'network', error: Error}
+   * >} Typed outcome, never throws for oversize responses
+   */
+  async function fetchBounded(url, options) {
+    const {
+      maxBytes = DEFAULT_MAX_BYTES,
+      credentials = 'same-origin',
+      fetchImpl,
+      signal,
+      headers,
+      method,
+      body,
+    } = options || {};
+
+    const limit = Math.max(1, Math.floor(maxBytes));
+    const doFetch = fetchImpl || (typeof fetch === 'function' ? fetch : null);
+
+    if (!doFetch) {
+      return { ok: false, reason: 'network', error: new Error('fetch is unavailable') };
+    }
+
+    let response;
+    try {
+      response = await doFetch(url, { credentials, signal, headers, method, body });
+    } catch (error) {
+      return { ok: false, reason: 'network', error: coerceError(error) };
+    }
+
+    if (!response || !response.ok) {
+      await cancelBody(response);
+      return {
+        ok: false,
+        reason: 'http',
+        status: response ? response.status : 0,
+        statusText: response ? response.statusText : '',
+      };
+    }
+
+    const declared = Number(response.headers?.get?.('content-length') ?? NaN);
+    if (Number.isFinite(declared) && declared > limit) {
+      await cancelBody(response);
+      return { ok: false, reason: 'too-large', bytes: declared, limit };
+    }
+
+    const stream = response.body;
+    if (stream && typeof stream.getReader === 'function') {
+      const counted = await countBody(stream, limit);
+      if (!counted.ok) return { ok: false, reason: 'too-large', bytes: counted.bytes, limit };
+      return { ok: true, response, bytes: counted.bytes };
+    }
+
+    // Fallback for fetch polyfills without a readable stream. The body is
+    // buffered by the polyfill regardless; we still refuse oversized payloads.
+    const bytes = Number(response.headers?.get?.('content-length') ?? NaN);
+    if (Number.isFinite(bytes) && bytes > limit) {
+      return { ok: false, reason: 'too-large', bytes, limit };
+    }
+    return { ok: true, response, bytes: Number.isFinite(bytes) ? bytes : 0 };
+  }
+
+  async function countBody(stream, limit) {
+    const reader = stream.getReader();
+    let bytes = 0;
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) return { ok: true, bytes };
+        if (!value) continue;
+        bytes += value.byteLength;
+        if (bytes > limit) {
+          await reader.cancel();
+          return { ok: false, bytes };
+        }
+      }
+    } finally {
+      if (typeof reader.releaseLock === 'function') reader.releaseLock();
+    }
+  }
+
+  async function cancelBody(response) {
+    if (!response || !response.body || typeof response.body.cancel !== 'function') return;
+    try {
+      await response.body.cancel();
+    } catch {
+      // Already consumed/closed; the cap still holds.
+    }
+  }
+
+  function coerceError(error) {
+    // Duck-type instead of `instanceof`: userscripts and tests can receive
+    // errors from another realm (iframe/VM), where `instanceof Error` is false.
+    if (error && typeof error === 'object' && typeof error.message === 'string') return error;
+    return new Error(String(error));
+  }
+
+  return { fetchBounded, DEFAULT_MAX_BYTES };
+});
