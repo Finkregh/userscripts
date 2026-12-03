@@ -18,6 +18,9 @@ function loadHelper() {
     module,
     exports,
     define: undefined,
+    // Browser globals the helper relies on (absent from the bare VM context).
+    TextDecoder,
+    TextEncoder,
   };
   vm.runInContext(code, vm.createContext(sandbox), { filename: 'fetch-bounded.user.js' });
   return sandbox.module.exports;
@@ -48,14 +51,19 @@ describe('fetchBounded', () => {
     expect(DEFAULT_MAX_BYTES).toBe(1024 * 1024);
   });
 
-  it('returns the response and byte count below the limit', async () => {
+  it('returns the decoded text and byte count below the limit', async () => {
     const response = new Response('hello');
     const result = await fetchBounded('https://example.test/x', {
       maxBytes: 1024,
       fetchImpl: vi.fn().mockResolvedValue(response),
     });
     expect(result.ok).toBe(true);
-    if (result.ok) expect(result.bytes).toBe(5);
+    if (result.ok) {
+      expect(result.bytes).toBe(5);
+      // Body is consumed by the cap check, so the helper must return the text.
+      expect(result.text).toBe('hello');
+      await expect(result.response.text()).rejects.toThrow();
+    }
   });
 
   it('rejects from Content-Length without reading the body', async () => {

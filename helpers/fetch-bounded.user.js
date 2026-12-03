@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         fetch-bounded
 // @namespace    https://github.com/Finkregh/userscripts
-// @version      1.0.0
+// @version      1.0.1
 // @description  Fetch a URL and refuse to buffer bodies larger than a byte limit
 // @author       Finkregh
 // @license      MIT
@@ -19,6 +19,9 @@
  *
  * Callers get a typed result instead of an exception for the expected
  * "too large" case, so they can surface a notice and continue.
+ *
+ * The body is consumed by the cap check, so the success result carries the
+ * decoded `text`; `response.text()` must not be called afterwards.
  *
  * License: MIT
  */
@@ -54,7 +57,7 @@
    * @param {string} url - URL to fetch
    * @param {FetchBoundedOptions} [options] - Fetch options plus `maxBytes`
    * @returns {Promise<
-   *   {ok: true, response: Response, bytes: number} |
+   *   {ok: true, response: Response, bytes: number, text: string} |
    *   {ok: false, reason: 'too-large', bytes: number, limit: number} |
    *   {ok: false, reason: 'http', status: number, statusText: string} |
    *   {ok: false, reason: 'network', error: Error}
@@ -103,34 +106,46 @@
 
     const stream = response.body;
     if (stream && typeof stream.getReader === 'function') {
-      const counted = await countBody(stream, limit);
-      if (!counted.ok) return { ok: false, reason: 'too-large', bytes: counted.bytes, limit };
-      return { ok: true, response, bytes: counted.bytes };
+      const read = await readBodyText(stream, limit);
+      if (!read.ok) return { ok: false, reason: 'too-large', bytes: read.bytes, limit };
+      return { ok: true, response, bytes: read.bytes, text: read.text };
     }
 
     // Fallback for fetch polyfills without a readable stream. The body is
     // buffered by the polyfill regardless; we still refuse oversized payloads.
-    const bytes = Number(response.headers?.get?.('content-length') ?? NaN);
-    if (Number.isFinite(bytes) && bytes > limit) {
-      return { ok: false, reason: 'too-large', bytes, limit };
+    const declaredLength = Number(response.headers?.get?.('content-length') ?? NaN);
+    if (Number.isFinite(declaredLength) && declaredLength > limit) {
+      return { ok: false, reason: 'too-large', bytes: declaredLength, limit };
     }
-    return { ok: true, response, bytes: Number.isFinite(bytes) ? bytes : 0 };
+    const text = await response.text();
+    const bytes = new TextEncoder().encode(text).byteLength;
+    if (bytes > limit) return { ok: false, reason: 'too-large', bytes, limit };
+    return { ok: true, response, bytes, text };
   }
 
-  async function countBody(stream, limit) {
+  /**
+   * Read the body up to `limit` and decode it. The body is consumed here, so
+   * the success result carries `text`; callers must not call response.text().
+   */
+  async function readBodyText(stream, limit) {
     const reader = stream.getReader();
+    const decoder = new TextDecoder();
     let bytes = 0;
+    let text = '';
     try {
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) return { ok: true, bytes };
+        if (done) break;
         if (!value) continue;
         bytes += value.byteLength;
         if (bytes > limit) {
           await reader.cancel();
           return { ok: false, bytes };
         }
+        text += decoder.decode(value, { stream: true });
       }
+      text += decoder.decode();
+      return { ok: true, bytes, text };
     } finally {
       if (typeof reader.releaseLock === 'function') reader.releaseLock();
     }
