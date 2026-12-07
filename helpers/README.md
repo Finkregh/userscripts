@@ -88,24 +88,35 @@ const result = await fetchBounded('/cgi-bin/objects.fpl?sub=maintain&obj_item_id
 });
 
 if (result.ok) {
-  const html = await result.response.text(); // result.bytes <= maxBytes
+  const html = result.text; // already decoded; result.bytes <= maxBytes
 } else if (result.reason === 'too-large') {
   console.warn(`${result.bytes} bytes exceeds ${result.limit}`);
 }
 ```
 
+Oversized bodies are discarded by default. Pass `partial: true` to also receive the decoded prefix that was read before the cap was hit — useful when the tail of the document is expendable (e.g. parsing the relation rows of a truncated HTML page):
+
+```js
+const result = await fetchBounded(url, { maxBytes: 1024 * 1024, partial: true });
+if (!result.ok && result.reason === 'too-large' && result.partialText) {
+  const doc = new DOMParser().parseFromString(result.partialText, 'text/html');
+  // parse what arrived; the last row/card may be cut off
+}
+```
+
 #### `fetchBounded(url, opts?)`
 
-| Option        | Type       | Default         | Description                                    |
-| ------------- | ---------- | --------------- | ---------------------------------------------- |
-| `maxBytes`    | `number`   | `1048576`       | Hard cap for the response body                 |
-| `credentials` | `string`   | `'same-origin'` | Fetch credentials mode                         |
-| `fetchImpl`   | `function` | global `fetch`  | Replacement fetch (testing, custom transports) |
-| `signal`      | `AbortSignal` | -            | Cancellation signal                            |
+| Option        | Type          | Default         | Description                                    |
+| ------------- | ------------- | --------------- | ---------------------------------------------- |
+| `maxBytes`    | `number`      | `1048576`       | Hard cap for the response body                 |
+| `partial`     | `boolean`     | `false`         | Return the decoded prefix of an oversized body |
+| `credentials` | `string`      | `'same-origin'` | Fetch credentials mode                         |
+| `fetchImpl`   | `function`    | global `fetch`  | Replacement fetch (testing, custom transports) |
+| `signal`      | `AbortSignal` | -               | Cancellation signal                            |
 
-`Content-Length` is checked before reading, and streamed bodies are cancelled as soon as the running byte count crosses the limit.
+`Content-Length` is checked before reading, and streamed bodies are cancelled as soon as the running byte count crosses the limit. With `partial: true` the body is read even when `Content-Length` already exceeds the cap, so a prefix can be salvaged.
 
-Returns `{ ok: true, response, bytes }`, or `{ ok: false, reason: 'too-large' | 'http' | 'network', ... }`. It never throws for an oversized response.
+Returns `{ ok: true, response, bytes, text }`, or `{ ok: false, reason: 'too-large' | 'http' | 'network', ... }`. The `too-large` result carries `partialText`/`partialBytes` when `partial: true` and anything was decoded. It never throws for an oversized response.
 
 ## Dependencies
 

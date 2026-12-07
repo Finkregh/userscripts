@@ -90,6 +90,49 @@ describe('fetchBounded', () => {
     });
     expect(result).toMatchObject({ ok: false, reason: 'too-large' });
     expect(wasCancelled()).toBe(true);
+    // Partial salvage is opt-in: no prefix by default.
+    expect(result).not.toHaveProperty('partialText');
+  });
+
+  it('returns the decoded prefix of an oversized stream when partial is set', async () => {
+    const { response } = streamResponse(['x'.repeat(512), 'y'.repeat(4096)]);
+    const result = await fetchBounded('https://example.test/stream', {
+      maxBytes: 1024,
+      partial: true,
+      fetchImpl: vi.fn().mockResolvedValue(response),
+    });
+    expect(result).toMatchObject({
+      ok: false,
+      reason: 'too-large',
+      limit: 1024,
+      partialText: 'x'.repeat(512),
+      partialBytes: 512,
+    });
+  });
+
+  it('reads the body for a prefix even when Content-Length is over the cap', async () => {
+    const { response } = streamResponse(['a'.repeat(100), 'b'.repeat(200)], {
+      'content-length': '5000000',
+    });
+    const result = await fetchBounded('https://example.test/big', {
+      maxBytes: 150,
+      partial: true,
+      fetchImpl: vi.fn().mockResolvedValue(response),
+    });
+    expect(result).toMatchObject({ ok: false, reason: 'too-large', bytes: 300 });
+    expect(result.partialText).toBe('a'.repeat(100));
+    expect(result.partialBytes).toBe(100);
+  });
+
+  it('returns no prefix when the salvaged body is empty', async () => {
+    const { response } = streamResponse(['x'.repeat(4096)]);
+    const result = await fetchBounded('https://example.test/stream', {
+      maxBytes: 1024,
+      partial: true,
+      fetchImpl: vi.fn().mockResolvedValue(response),
+    });
+    expect(result).toMatchObject({ ok: false, reason: 'too-large' });
+    expect(result).not.toHaveProperty('partialText');
   });
 
   it('reports HTTP failures without throwing', async () => {
