@@ -1,5 +1,5 @@
 tag_prefix = 'v'
-from_latest_tag = false
+from_latest_tag = true
 ignore_merge_commits = true
 disable_changelog = false
 generate_mono_repository_global_tag = true
@@ -18,7 +18,7 @@ post_bump_hooks = [
 path = 'CHANGELOG.md'
 authors = []
 template = 'remote'
-remote = 'https://git.h.oluflorenzen.de'
+remote = 'git.h.oluflorenzen.de'
 repository = 'userscripts'
 owner = 'finkregh'
 
