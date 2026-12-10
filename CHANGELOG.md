@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## [v0.4.0](https://git.h.oluflorenzen.de/finkregh/userscripts/compare/26c4c72273f84fa47412c763acf82ae1b7532ffb..v0.4.0) - 2026-12-10
+### Package updates
+- [helpers-v0.3.0](helpers) bumped to [helpers-v0.3.0](https://git.h.oluflorenzen.de/finkregh/userscripts/compare/helpers-v0.2.0..helpers-v0.3.0)
+### Global changes
+#### Bug Fixes
+- (**cog**) host-only changelog remote and bump from latest tag - ([040faea](https://git.h.oluflorenzen.de/finkregh/userscripts/commit/040faea81eed6b9c4c36c565a01332867cd6e2b7)) - Oluf Lorenzen
+#### Miscellaneous Chores
+- (**deps**) update https://git.h.oluflorenzen.de/finkregh/actions action to v3.6.2 - ([3a5494c](https://git.h.oluflorenzen.de/finkregh/userscripts/commit/3a5494cea1d752476932b6640e4ce10dab3944a8)) - Renovate Bot
+- (**deps**) update all dependencies - ([26c4c72](https://git.h.oluflorenzen.de/finkregh/userscripts/commit/26c4c72273f84fa47412c763acf82ae1b7532ffb)) - Renovate Bot
+
+- - -
+
 ## [v0.3.0](https://git.h.oluflorenzen.de/finkregh/userscripts/compare/f68c1d86da6687704f6839176b12865040564af6..v0.3.0) - 2026-11-28
 ### Package updates
 - [helpers-v0.2.0](helpers) bumped to [helpers-v0.2.0](https://git.h.oluflorenzen.de/finkregh/userscripts/compare/helpers-v0.1.2..helpers-v0.2.0)

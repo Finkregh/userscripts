@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## helpers-v0.3.0 - 2026-12-07
+#### Features
+- (**helpers**) let fetch-bounded salvage a truncated body prefix - (d8d8dd7) - Oluf Lorenzen
+#### Bug Fixes
+- (**helpers**) return decoded text from fetch-bounded - (16f0ff3) - Oluf Lorenzen
+
+- - -
+
 ## helpers-v0.2.0 - 2026-12-03
 #### Features
 - (**helpers**) add fetch-bounded byte-capped fetch helper - (ff4ccd5) - Oluf Lorenzen
