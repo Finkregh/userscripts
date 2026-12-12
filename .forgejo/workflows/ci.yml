@@ -20,7 +20,7 @@ jobs:
           ref: ${{ steps.extract_branch.outputs.branch }}
 
       - name: Prettier + Markdownlint
-        uses: https://git.h.oluflorenzen.de/finkregh/actions/actions/prettier-markdown@5cd56786e5125df0a91f88a4647b60b19cda17fb # 3.6.3
+        uses: https://git.h.oluflorenzen.de/finkregh/actions/actions/prettier-markdown@54aaa4af4e9246ca4e710083b022e66d4238bee8 # 3.6.4
 
   lint-and-test:
     runs-on: ubuntu-latest
