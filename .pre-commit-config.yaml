@@ -5,7 +5,7 @@
 repos:
   # ESLint for JavaScript linting (flat config)
   - repo: https://github.com/pre-commit/mirrors-eslint
-    rev: v10.3.0
+    rev: v10.17.0
     hooks:
       - id: eslint
         files: \.(js|jsx|ts|tsx)$
