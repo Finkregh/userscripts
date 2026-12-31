@@ -22,6 +22,6 @@ jobs:
           ref: ${{ steps.extract_branch.outputs.branch }}
 
       - name: Generate release with changelog
-        uses: https://git.h.oluflorenzen.de/finkregh/actions/actions/release-with-cog@82216deff096d070a3ce4a538b876f35b2f375fa # 3.6.11
+        uses: https://git.h.oluflorenzen.de/finkregh/actions/actions/release-with-cog@081eb73661c18f1b4b2d3d86cf3c6df16605895b # 3.6.12
         with:
           cog_changelog_args_pr: '--unified'
